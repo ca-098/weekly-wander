@@ -1,26 +1,59 @@
 @import "tailwindcss";
 
+/* Weekly Wander theme: outdoorsy & warm (trail map / postcard) */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --cream: #fbf6ec;
+  --sand: #f1e6d2;
+  --paper: #fffdf8;
+  --forest: #2f5d46;
+  --forest-dark: #1f3f2f;
+  --moss: #7a9a6b;
+  --sunset: #e8793a;
+  --sunset-soft: #f6c9a4;
+  --bark: #4a3b2c;
+  --stone: #8a7f72;
+  --line: #e4d8c3;
+
+  /* Adventure sizes */
+  --size-simple: #7a9a6b;
+  --size-medium: #e8a23a;
+  --size-large: #c8553d;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-cream: var(--cream);
+  --color-sand: var(--sand);
+  --color-paper: var(--paper);
+  --color-forest: var(--forest);
+  --color-forest-dark: var(--forest-dark);
+  --color-moss: var(--moss);
+  --color-sunset: var(--sunset);
+  --color-sunset-soft: var(--sunset-soft);
+  --color-bark: var(--bark);
+  --color-stone: var(--stone);
+  --color-line: var(--line);
+  --color-size-simple: var(--size-simple);
+  --color-size-medium: var(--size-medium);
+  --color-size-large: var(--size-large);
+  --font-sans: var(--font-nunito);
+  --font-display: var(--font-fraunces);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: #dfe8d8;
+  /* soft topographic-map backdrop around the phone */
+  background-image:
+    radial-gradient(circle at 20% 30%, transparent 0 60px, rgba(47, 93, 70, 0.08) 61px 62px, transparent 63px 90px, rgba(47, 93, 70, 0.08) 91px 92px, transparent 93px),
+    radial-gradient(circle at 80% 70%, transparent 0 80px, rgba(232, 121, 58, 0.1) 81px 82px, transparent 83px 120px, rgba(232, 121, 58, 0.1) 121px 122px, transparent 123px),
+    linear-gradient(135deg, #e6eedf 0%, #f3e9d6 100%);
+  color: var(--bark);
+  font-family: var(--font-nunito), system-ui, sans-serif;
+}
+
+/* hide scrollbar inside the phone screen but keep scrolling */
+.phone-scroll {
+  scrollbar-width: none;
+}
+.phone-scroll::-webkit-scrollbar {
+  display: none;
 }
