@@ -50,6 +50,44 @@ body {
   font-family: var(--font-nunito), system-ui, sans-serif;
 }
 
+/* checkbox / radio "chips" used in onboarding + settings */
+.chip {
+  display: block;
+  cursor: pointer;
+}
+.chip-face {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  border: 1.5px solid var(--line);
+  border-radius: 1rem;
+  background: var(--paper);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--bark);
+  transition: all 0.15s;
+}
+.chip:hover .chip-face {
+  border-color: var(--moss);
+}
+.chip input:checked + .chip-face {
+  border-color: var(--forest);
+  background: var(--forest);
+  color: var(--cream);
+}
+.chip input:checked + .chip-face-no {
+  border-color: var(--stone);
+  background: var(--stone);
+  color: var(--cream);
+  text-decoration: line-through;
+}
+.chip input:focus-visible + .chip-face {
+  outline: 2px solid var(--sunset);
+  outline-offset: 2px;
+}
+
 /* hide scrollbar inside the phone screen but keep scrolling */
 .phone-scroll {
   scrollbar-width: none;

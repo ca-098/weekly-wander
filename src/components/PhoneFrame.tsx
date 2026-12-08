@@ -27,7 +27,7 @@ export default function PhoneFrame({ children }: { children: React.ReactNode }) 
       </aside>
 
       {/* The phone */}
-      <div className="relative h-[812px] max-h-[calc(100vh-3rem)] w-[390px] shrink-0 overflow-hidden rounded-[48px] border-[10px] border-forest-dark bg-cream shadow-2xl">
+      <div className="relative h-[812px] max-h-[calc(100vh-3rem)] w-[390px] shrink-0 overflow-clip rounded-[48px] border-[10px] border-forest-dark bg-cream shadow-2xl">
         {/* notch */}
         <div className="absolute left-1/2 top-0 z-20 h-6 w-32 -translate-x-1/2 rounded-b-2xl bg-forest-dark" />
 

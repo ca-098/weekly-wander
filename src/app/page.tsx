@@ -1,5 +1,8 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import PageHeader from "@/components/PageHeader";
+import { getMyProfile } from "@/lib/profile";
 
 const SIZES = [
   { name: "Simple", color: "bg-size-simple", blurb: "At home or around the block", points: 10 },
@@ -7,11 +10,23 @@ const SIZES = [
   { name: "Large", color: "bg-size-large", blurb: "Farther away, more time", points: 50 },
 ];
 
-// Phase 1 layout preview. Real data arrives in Phases 4–5.
+/** Says hi, and sends brand-new users to onboarding first. */
+async function Greeting() {
+  const profile = await getMyProfile();
+  if (!profile) redirect("/login");
+  if (!profile.onboarded) redirect("/onboarding");
+
+  const firstName = profile.display_name.split(" ")[0] || profile.username;
+  return <PageHeader title={`Hi, ${firstName}!`} subtitle={`📍 ${profile.city} · Your adventure for this week`} />;
+}
+
+// Weekly banner + size cards are a preview. Real data arrives in Phases 4–5.
 export default function HomePage() {
   return (
     <div>
-      <PageHeader title="Weekly Wander" subtitle="Your adventure for this week" />
+      <Suspense fallback={<PageHeader title="Weekly Wander" subtitle="Your adventure for this week" />}>
+        <Greeting />
+      </Suspense>
 
       <section className="mx-5 rounded-3xl bg-forest p-5 text-cream shadow-md">
         <p className="text-xs font-bold uppercase tracking-widest text-sunset-soft">New week!</p>

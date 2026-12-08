@@ -1,5 +1,11 @@
-import ComingSoon from "@/components/ComingSoon";
+import AuthForm from "@/components/AuthForm";
+import AuthHero from "@/components/AuthHero";
 
 export default function SignupPage() {
-  return <ComingSoon title="Create account" subtitle="Start your first weekly adventure." phase={2} />;
+  return (
+    <div>
+      <AuthHero title="Start wandering" subtitle="One new adventure every week. Let's set you up." />
+      <AuthForm mode="signup" />
+    </div>
+  );
 }
