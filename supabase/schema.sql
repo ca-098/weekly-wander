@@ -56,7 +56,7 @@ create table public.weekly_picks (
   week_start  date not null,                              -- the Monday of that week
   status      text not null default 'picked' check (status in ('picked', 'completed')),
   created_at  timestamptz not null default now(),
-  unique (user_id, week_start)
+  unique (user_id, activity_id, week_start)   -- many adventures per week, each once
 );
 
 -- ---------- ADVENTURE LOGS (one per user per week) ----------
@@ -70,7 +70,7 @@ create table public.logs (
   photo_preset  text,                                     -- demo-only preset image key
   points_earned int not null default 0,
   created_at    timestamptz not null default now(),
-  unique (user_id, week_start)
+  unique (user_id, activity_id, week_start)   -- many adventures per week, each once
 );
 
 -- ---------- FRIENDS (one row = friends both ways) ----------

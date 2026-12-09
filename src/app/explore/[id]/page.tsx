@@ -4,8 +4,9 @@ import { notFound } from "next/navigation";
 import Loading from "@/components/Loading";
 import PickButton from "@/components/PickButton";
 import SaveButton from "@/components/SaveButton";
+import RemovePickButton from "@/components/RemovePickButton";
 import { FeaturedTag, SizePill, budgetLabel, categoryLabel } from "@/components/AdventureBits";
-import { getMe, getSavedIds, getThisWeekPick, type Activity } from "@/lib/adventures";
+import { getMe, getSavedIds, getThisWeekPicks, type Activity } from "@/lib/adventures";
 import { SIZE_POINTS } from "@/lib/week";
 import { WHO_WITH } from "@/lib/options";
 
@@ -30,12 +31,11 @@ async function AdventureDetail({ params }: { params: PageProps<"/explore/[id]">[
   if (!data) notFound();
   const activity = data as Activity;
 
-  const [savedIds, pick] = await Promise.all([
+  const [savedIds, picks] = await Promise.all([
     getSavedIds(supabase, profile.id),
-    getThisWeekPick(supabase, profile.id, thisWeek),
+    getThisWeekPicks(supabase, profile.id, thisWeek),
   ]);
-  const isThisWeek = pick?.activity_id === activity.id;
-  const weekDone = pick?.status === "completed";
+  const pick = picks.find((p) => p.activity_id === activity.id);
 
   return (
     <article className="pt-3">
@@ -61,31 +61,30 @@ async function AdventureDetail({ params }: { params: PageProps<"/explore/[id]">[
       </dl>
 
       <div className="mt-5 space-y-2">
-        {isThisWeek && weekDone && (
+        {pick?.status === "completed" && (
           <p className="rounded-2xl bg-moss/15 p-3 text-center text-sm font-bold text-forest">
             ✓ You did this one this week!
           </p>
         )}
-        {isThisWeek && !weekDone && (
+        {pick?.status === "picked" && (
           <>
             <p className="rounded-2xl bg-moss/15 p-3 text-center text-sm font-bold text-forest">
-              This is your adventure for this week
+              On your plan for this week
             </p>
             <Link
-              href="/log"
+              href={`/log?pick=${pick.id}`}
               className="block w-full rounded-full bg-sunset py-3 text-center font-bold text-white hover:brightness-110"
             >
               Done? Log it →
             </Link>
+            <RemovePickButton pickId={pick.id} />
           </>
         )}
-        {!isThisWeek && weekDone && (
-          <p className="rounded-2xl bg-sand p-3 text-center text-sm text-stone">
-            You already finished this week&apos;s adventure. Save this one for next week!
-          </p>
-        )}
-        {!isThisWeek && !weekDone && (
-          <PickButton activityId={activity.id} label={pick ? "Switch to this for this week" : "Make this my week ✓"} />
+        {!pick && (
+          <PickButton
+            activityId={activity.id}
+            label={picks.length > 0 ? "Add to this week too ✓" : "Add to this week ✓"}
+          />
         )}
         <SaveButton activityId={activity.id} saved={savedIds.includes(activity.id)} large />
       </div>

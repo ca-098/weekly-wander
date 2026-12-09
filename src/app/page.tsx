@@ -3,7 +3,8 @@ import { Suspense } from "react";
 import Loading from "@/components/Loading";
 import PageHeader from "@/components/PageHeader";
 import { SizePill } from "@/components/AdventureBits";
-import { getMe, getMyStats, getThisWeekPick } from "@/lib/adventures";
+import RemovePickButton from "@/components/RemovePickButton";
+import { getMe, getMyStats, getThisWeekPicks } from "@/lib/adventures";
 
 const SIZES = [
   { size: "simple", name: "Simple", color: "bg-size-simple", blurb: "At home or around the block", points: 10 },
@@ -48,26 +49,27 @@ export default function HomePage() {
 
 async function HomeContent() {
   const { supabase, profile, thisWeek } = await getMe();
-  const [pick, stats] = await Promise.all([
-    getThisWeekPick(supabase, profile.id, thisWeek),
+  const [picks, stats] = await Promise.all([
+    getThisWeekPicks(supabase, profile.id, thisWeek),
     getMyStats(supabase, profile.id, thisWeek),
   ]);
   const firstName = profile.display_name.split(" ")[0] || profile.username;
   const days = stats.daysLeft === 1 ? "Last day" : `${stats.daysLeft} days left`;
+  const doneCount = picks.filter((p) => p.status === "completed").length;
 
   return (
     <>
       <PageHeader title={`Hi, ${firstName}!`} subtitle={`📍 ${profile.city} · ${days} this week`} />
 
-      {/* This week's status */}
-      {!pick && (
+      {/* This week */}
+      {picks.length === 0 ? (
         <section className="mx-5 rounded-3xl bg-forest p-5 text-cream shadow-md">
           <p className="text-xs font-bold uppercase tracking-widest text-sunset-soft">New week! · {days}</p>
           <p className="mt-1 font-display text-2xl font-semibold">Pick your adventure</p>
           <p className="mt-1 text-sm opacity-80">
             {stats.streak > 0
-              ? `Keep your ${stats.streak}-week streak going: choose one before Sunday.`
-              : "Choose one before Sunday to start a streak."}
+              ? `Keep your ${stats.streak}-week streak going: do at least one before Sunday.`
+              : "Do at least one before Sunday to start a streak."}
           </p>
           <div className="mt-4 flex gap-2">
             <Link
@@ -81,39 +83,53 @@ async function HomeContent() {
             </Link>
           </div>
         </section>
-      )}
-
-      {pick && pick.status === "picked" && (
-        <section className="mx-5 rounded-3xl bg-forest p-5 text-cream shadow-md">
-          <p className="text-xs font-bold uppercase tracking-widest text-sunset-soft">This week · {days}</p>
-          <Link href={`/explore/${pick.activity.id}`} className="mt-2 flex items-center gap-3">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-cream/15 text-2xl">
-              {pick.activity.emoji}
-            </span>
-            <span>
-              <SizePill size={pick.activity.size} />
-              <span className="mt-1 block font-display text-xl font-semibold leading-tight">{pick.activity.title}</span>
-            </span>
-          </Link>
-          <Link
-            href="/log"
-            className="mt-4 inline-block rounded-full bg-sunset px-5 py-2 text-sm font-bold text-white hover:brightness-110"
-          >
-            Done? Log it →
-          </Link>
-        </section>
-      )}
-
-      {pick && pick.status === "completed" && (
-        <section className="mx-5 rounded-3xl bg-moss p-5 text-cream shadow-md">
-          <p className="text-xs font-bold uppercase tracking-widest">Week complete ✓</p>
-          <p className="mt-1 font-display text-2xl font-semibold">Nice wandering!</p>
-          <p className="mt-1 text-sm opacity-90">
-            You did <span className="font-bold">{pick.activity.title}</span>. Your next adventure unlocks Monday. Save a
-            few ideas until then.
+      ) : (
+        <section className={`mx-5 rounded-3xl p-5 text-cream shadow-md ${doneCount > 0 ? "bg-moss" : "bg-forest"}`}>
+          <p className="text-xs font-bold uppercase tracking-widest text-sunset-soft">
+            This week · {days}
           </p>
-          <Link href="/explore" className="mt-4 inline-block rounded-full bg-cream px-5 py-2 text-sm font-bold text-forest">
-            Browse ideas
+          <p className="mt-1 font-display text-xl font-semibold">
+            {doneCount === 0
+              ? "Your plan this week"
+              : `${doneCount} done this week ✓ streak safe!`}
+          </p>
+          <ul className="mt-3 space-y-2">
+            {picks.map((p) => (
+              <li key={p.id} className="flex items-center gap-3 rounded-2xl bg-cream/10 p-2">
+                <Link href={`/explore/${p.activity.id}`} className="flex min-w-0 flex-1 items-center gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cream/15 text-xl">
+                    {p.activity.emoji}
+                  </span>
+                  <span className="min-w-0">
+                    <SizePill size={p.activity.size} />
+                    <span
+                      className={`mt-0.5 block truncate text-sm font-bold ${p.status === "completed" ? "line-through opacity-70" : ""}`}
+                    >
+                      {p.activity.title}
+                    </span>
+                  </span>
+                </Link>
+                {p.status === "completed" ? (
+                  <span className="shrink-0 pr-2 text-lg">✓</span>
+                ) : (
+                  <span className="flex shrink-0 flex-col items-end gap-1">
+                    <Link
+                      href={`/log?pick=${p.id}`}
+                      className="rounded-full bg-sunset px-3 py-1 text-xs font-bold text-white hover:brightness-110"
+                    >
+                      Log it
+                    </Link>
+                    <RemovePickButton pickId={p.id} compact />
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+          <Link
+            href="/explore"
+            className="mt-4 inline-block rounded-full bg-cream/15 px-4 py-2 text-sm font-bold hover:bg-cream/25"
+          >
+            + Add another adventure
           </Link>
         </section>
       )}

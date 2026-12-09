@@ -1,7 +1,7 @@
 # Weekly Wander: Build Plan
 
 ## Context
-This is an MIS325 school project. Weekly Wander is a weekly bucket-list app for 22–25-year-old recent grads (often new to a city). Each week the user picks ONE adventure (Simple / Medium / Large), does it, and logs it. Weekly accountability plus sizes that fit a real schedule is what sets it apart from "one giant list" competitors (Bucket List: The Bucket App, The Bucket List App, BucketListers). It is demo-only: no real payments, partnerships, emails or photo uploads.
+This is an MIS325 school project. Weekly Wander is a weekly bucket-list app for 22–25-year-old recent grads (often new to a city). Each week the user plans one or more adventures (Simple / Medium / Large), does them, and logs them. Weekly accountability plus sizes that fit a real schedule is what sets it apart from "one giant list" competitors (Bucket List: The Bucket App, The Bucket List App, BucketListers). It is demo-only: no real payments, partnerships, emails or photo uploads.
 
 **Stack:** Next.js (App Router, TypeScript, Tailwind) · GitHub · Vercel · Supabase (Postgres + Auth).
 **Auth:** email + password, email confirmation turned OFF in Supabase.
@@ -21,13 +21,13 @@ This is an MIS325 school project. Weekly Wander is a weekly bucket-list app for 
   - Who with: Solo / With friends / Meet new people.
   - City.
 - **Ranking:** hide "not for me" categories. Then sort by Featured first, then the number of liked interests matched, then budget/who-with fit.
-- **Weekly loop:** one adventure per week (weeks run Monday–Sunday). An in-app banner says "New week! Pick your adventure" with a countdown when nothing has been picked yet. There are no emails or push notifications.
+- **Weekly loop:** as many adventures per week as you like (weeks run Monday–Sunday); at least one logged adventure keeps the streak going. The same adventure can only be planned/logged once per week. An in-app banner says "New week! Pick your adventure" with a countdown when nothing has been picked yet. There are no emails or push notifications.
 - **Log form:**
   - A journal prompt.
   - People met, as typed names only.
   - A demo-only "Add photo" button that picks from a few preset images (no uploads, no Storage).
 - **Points:**
-  - Simple 10 / Medium 25 / Large 50, plus 5 for each week of active streak.
+  - Simple 10 / Medium 25 / Large 50 for every adventure, plus 5 × streak weeks on the first adventure logged each week.
   - Milestones at 4, 12, 26 and 52 adventures unlock a color theme, a profile icon, a badge, and a simulated gift card or experience pass from a sponsor matching the user's interests.
   - A missed week resets the streak.
 - **Social (lite):**
@@ -83,7 +83,7 @@ The streak and points are calculated from `logs` grouped by week, not stored sep
 
 ## Verification
 - Run the app locally and check it in the browser preview at a laptop window size.
-- Sign up a new account: onboarding → explore → save → pick → log. Then confirm that points and history update and that a second pick in the same week is blocked.
+- Sign up a new account: onboarding → explore → save → pick → log. Then confirm that points and history update and that a second adventure can be added and logged in the same week (the streak bonus only applies once).
 - Log in as the demo account: confirm the streak, unlocked rewards, feed and history all show seeded data.
 - Change the city from Pullman to Seattle: confirm the suggestions change and at-home ideas still appear.
 - Confirm Row Level Security: one user can't edit another user's logs or saves.

@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import ActivityCard from "@/components/ActivityCard";
 import Loading from "@/components/Loading";
 import PageHeader from "@/components/PageHeader";
-import { getMe, getThisWeekPick, type Activity } from "@/lib/adventures";
+import { getMe, getThisWeekPicks, type Activity } from "@/lib/adventures";
 
 export default function SavedPage() {
   return (
@@ -18,13 +18,13 @@ export default function SavedPage() {
 
 async function SavedList() {
   const { supabase, profile, thisWeek } = await getMe();
-  const [{ data }, pick] = await Promise.all([
+  const [{ data }, picks] = await Promise.all([
     supabase
       .from("saved_activities")
       .select("created_at, activity:activities(*)")
       .eq("user_id", profile.id)
       .order("created_at", { ascending: false }),
-    getThisWeekPick(supabase, profile.id, thisWeek),
+    getThisWeekPicks(supabase, profile.id, thisWeek),
   ]);
   const saved = (data ?? []).map((r) => r.activity as unknown as Activity);
 
@@ -44,7 +44,7 @@ async function SavedList() {
   return (
     <div className="space-y-2 px-5">
       {saved.map((a) => (
-        <ActivityCard key={a.id} activity={a} saved isThisWeek={a.id === pick?.activity_id} />
+        <ActivityCard key={a.id} activity={a} saved isThisWeek={picks.some((p) => p.activity_id === a.id)} />
       ))}
     </div>
   );

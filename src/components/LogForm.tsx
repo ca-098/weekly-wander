@@ -11,13 +11,14 @@ const PROMPTS = [
   "How did it feel to try something new this week?",
 ];
 
-export default function LogForm({ promptIndex }: { promptIndex: number }) {
+export default function LogForm({ pickId, promptIndex }: { pickId: string; promptIndex: number }) {
   const [state, action, pending] = useActionState<LogState, FormData>(logAdventure, {});
   const [photo, setPhoto] = useState<PhotoKey | null>(null);
   const [choosing, setChoosing] = useState(false);
 
   return (
     <form action={action} className="space-y-5 px-5 pb-4">
+      <input type="hidden" name="pick_id" value={pickId} />
       {/* Demo photo: pick a preset, no real upload */}
       <fieldset>
         <legend className="font-display text-lg font-semibold text-forest-dark">Photo</legend>

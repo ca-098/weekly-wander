@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import Loading from "@/components/Loading";
 import PageHeader from "@/components/PageHeader";
 import ExploreList from "@/components/ExploreList";
-import { getActivitiesFor, getMe, getSavedIds, getThisWeekPick, type Size } from "@/lib/adventures";
+import { getActivitiesFor, getMe, getSavedIds, getThisWeekPicks, type Size } from "@/lib/adventures";
 
 export default function ExplorePage({ searchParams }: PageProps<"/explore">) {
   return (
@@ -24,10 +24,10 @@ export default function ExplorePage({ searchParams }: PageProps<"/explore">) {
 async function ExploreContent({ searchParams }: { searchParams: PageProps<"/explore">["searchParams"] }) {
   const { size } = await searchParams;
   const { supabase, profile, thisWeek } = await getMe();
-  const [activities, savedIds, pick] = await Promise.all([
+  const [activities, savedIds, picks] = await Promise.all([
     getActivitiesFor(supabase, profile),
     getSavedIds(supabase, profile.id),
-    getThisWeekPick(supabase, profile.id, thisWeek),
+    getThisWeekPicks(supabase, profile.id, thisWeek),
   ]);
   const initialSize = (["simple", "medium", "large"].includes(String(size)) ? size : "all") as Size | "all";
 
@@ -35,7 +35,7 @@ async function ExploreContent({ searchParams }: { searchParams: PageProps<"/expl
     <ExploreList
       activities={activities}
       savedIds={savedIds}
-      thisWeekId={pick?.activity_id ?? null}
+      thisWeekIds={picks.map((p) => p.activity_id)}
       initialSize={initialSize}
     />
   );

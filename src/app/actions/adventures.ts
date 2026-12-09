@@ -28,49 +28,49 @@ export async function toggleSave(activityId: string, save: boolean) {
 
 export type PickState = { error?: string };
 
-/** Make an adventure this week's pick (or switch to it, if this week isn't logged yet). */
+/** Add an adventure to this week's plan. You can plan as many as you like. */
 export async function pickActivity(_prev: PickState, formData: FormData): Promise<PickState> {
   const activityId = String(formData.get("activity_id") ?? "");
   const { supabase, userId } = await requireUser();
   const thisWeek = currentWeekStart();
 
-  const { data: existing } = await supabase
-    .from("weekly_picks")
-    .select("status")
-    .eq("user_id", userId)
-    .eq("week_start", thisWeek)
-    .maybeSingle();
-  if (existing?.status === "completed") {
-    return { error: "You already finished this week's adventure. A new one unlocks Monday!" };
-  }
-
   const { error } = await supabase
     .from("weekly_picks")
-    .upsert(
-      { user_id: userId, activity_id: activityId, week_start: thisWeek, status: "picked" },
-      { onConflict: "user_id,week_start" },
-    );
-  if (error) return { error: "Couldn't save your pick. Please try again." };
+    .insert({ user_id: userId, activity_id: activityId, week_start: thisWeek, status: "picked" });
+  // 23505 = already on this week's plan, which is fine
+  if (error && error.code !== "23505") return { error: "Couldn't add it to your week. Please try again." };
 
   revalidatePath("/", "layout");
   redirect("/");
 }
 
+/** Take a not-yet-logged adventure off this week's plan. */
+export async function removePick(pickId: string) {
+  const { supabase, userId } = await requireUser();
+  await supabase.from("weekly_picks").delete().eq("id", pickId).eq("user_id", userId).eq("status", "picked");
+  revalidatePath("/", "layout");
+}
+
 export type LogState = { error?: string };
 
-/** Log this week's adventure: journal, people met, demo photo. Awards points. */
+/**
+ * Log one of this week's planned adventures: journal, people met, demo photo.
+ * Points = size points, plus the streak bonus on the first log of the week.
+ */
 export async function logAdventure(_prev: LogState, formData: FormData): Promise<LogState> {
   const { supabase, userId } = await requireUser();
   const thisWeek = currentWeekStart();
+  const pickId = String(formData.get("pick_id") ?? "");
 
   const { data: pick } = await supabase
     .from("weekly_picks")
     .select("id, status, activity_id, activity:activities(size)")
+    .eq("id", pickId)
     .eq("user_id", userId)
     .eq("week_start", thisWeek)
     .maybeSingle();
-  if (!pick) return { error: "Pick this week's adventure first." };
-  if (pick.status === "completed") return { error: "You already logged this week's adventure." };
+  if (!pick) return { error: "Add this adventure to your week first." };
+  if (pick.status === "completed") return { error: "You already logged this adventure." };
 
   const journal = String(formData.get("journal") ?? "").trim().slice(0, 1000);
   const peopleMet = String(formData.get("people_met") ?? "")
@@ -82,11 +82,12 @@ export async function logAdventure(_prev: LogState, formData: FormData): Promise
 
   if (!journal) return { error: "Write a sentence or two about your adventure." };
 
-  // Points = size points + 5 for every week of streak (including this one)
   const { data: pastLogs } = await supabase.from("logs").select("week_start").eq("user_id", userId);
-  const streak = streakFrom([...(pastLogs ?? []).map((l) => l.week_start), thisWeek], thisWeek);
+  const weeks = (pastLogs ?? []).map((l) => l.week_start as string);
+  const firstThisWeek = !weeks.includes(thisWeek);
+  const streak = streakFrom([...weeks, thisWeek], thisWeek);
   const size = (pick.activity as unknown as { size: keyof typeof SIZE_POINTS }).size;
-  const points = SIZE_POINTS[size] + STREAK_BONUS * streak;
+  const points = SIZE_POINTS[size] + (firstThisWeek ? STREAK_BONUS * streak : 0);
 
   const { error } = await supabase.from("logs").insert({
     user_id: userId,

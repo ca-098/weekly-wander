@@ -21,12 +21,12 @@ const BLURB: Record<Size | "all", string> = {
 export default function ExploreList({
   activities,
   savedIds,
-  thisWeekId,
+  thisWeekIds,
   initialSize,
 }: {
   activities: Activity[];
   savedIds: string[];
-  thisWeekId: string | null;
+  thisWeekIds: string[];
   initialSize: Size | "all";
 }) {
   const [size, setSize] = useState<Size | "all">(initialSize);
@@ -56,7 +56,7 @@ export default function ExploreList({
 
       <div className="space-y-2 pt-1">
         {shown.map((a) => (
-          <ActivityCard key={a.id} activity={a} saved={savedIds.includes(a.id)} isThisWeek={a.id === thisWeekId} />
+          <ActivityCard key={a.id} activity={a} saved={savedIds.includes(a.id)} isThisWeek={thisWeekIds.includes(a.id)} />
         ))}
         {shown.length === 0 && (
           <p className="rounded-2xl bg-sand p-4 text-center text-sm text-stone">

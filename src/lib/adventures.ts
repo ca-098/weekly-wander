@@ -88,18 +88,20 @@ export async function getSavedIds(supabase: Awaited<ReturnType<typeof createClie
   return (data ?? []).map((r) => r.activity_id as string);
 }
 
-export async function getThisWeekPick(
+/** Everything planned for this week, unlogged first, oldest first. */
+export async function getThisWeekPicks(
   supabase: Awaited<ReturnType<typeof createClient>>,
   userId: string,
   thisWeek: string,
 ) {
   const { data } = await supabase
     .from("weekly_picks")
-    .select("id, activity_id, week_start, status, activity:activities(*)")
+    .select("id, activity_id, week_start, status, created_at, activity:activities(*)")
     .eq("user_id", userId)
     .eq("week_start", thisWeek)
-    .maybeSingle();
-  return (data as unknown as WeeklyPick) ?? null;
+    .order("created_at", { ascending: true });
+  const picks = (data ?? []) as unknown as WeeklyPick[];
+  return [...picks.filter((p) => p.status === "picked"), ...picks.filter((p) => p.status === "completed")];
 }
 
 /** Points, streak and counts, all calculated from the user's logs. */
