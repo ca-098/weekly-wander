@@ -6,12 +6,13 @@ This is an MIS325 school project. Weekly Wander is a weekly bucket-list app for 
 **Stack:** Next.js (App Router, TypeScript, Tailwind) · GitHub · Vercel · Supabase (Postgres + Auth).
 **Auth:** email + password, email confirmation turned OFF in Supabase.
 **Footer:** "Made for MIS325" on every screen.
+**No outside APIs:** Supabase is the only service the app talks to. No maps, AI, weather, email or other third-party APIs. All adventure, sponsor, event and reward data is seeded by us.
 
 ## Product decisions
 - **Device:** laptop browser only, styled as a phone app. A ~390px phone frame sits centered on the screen with an outdoorsy background around it. Inside: a bottom tab bar (Home · Explore · Log · Social · Profile) and the footer.
 - **Style:** outdoorsy & warm: earthy greens, sunset orange, cream backgrounds, rounded cards, friendly font, trail-map/postcard feel.
 - **Cities:** Pullman, WA and Seattle, WA. About 15–25 real places each (trails, cafes, museums, parks), plus location-free at-home "Simple" ideas shown everywhere. Users change cities in Settings to demo traveling.
-- **Activities:** a seeded list in Supabase only. A maps API is mentioned as a future feature.
+- **Activities:** a seeded list in Supabase only. A maps API could be mentioned in the presentation as a future idea, but is not built.
 - **Sponsors:** a few fictional businesses per city (e.g. "Palouse Peak Climbing Gym", "Sound & Sip Coffee"). They get a "Featured" tag, rank first, and are the only source of rewards.
 - **Personalization (onboarding, editable in Settings), all multi-select checkboxes:**
   - Interests "into it" and "not for me". The categories are Outdoors & Hiking, Food & Drink, Arts & Culture, Fitness & Sports, Music & Nightlife, Learning & Skills, Games, Volunteering, Wellness, and Social Meetups.
