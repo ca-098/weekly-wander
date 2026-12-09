@@ -48,6 +48,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
         type="password"
         placeholder="Password"
         required
+        minLength={6}
         autoComplete={mode === "login" ? "current-password" : "new-password"}
         className={inputClass}
       />
