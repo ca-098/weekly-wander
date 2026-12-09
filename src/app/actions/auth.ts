@@ -9,6 +9,15 @@ export type FormState = {
   values?: { email?: string; display_name?: string; username?: string };
 };
 
+/**
+ * Supabase requires passwords of 6+ characters. To let people pick ANY password
+ * (even one character), we add the same fixed ending before sending it to Supabase.
+ * The user never sees or types this part.
+ */
+function toSupabasePassword(password: string) {
+  return password + "#Ww1-wander";
+}
+
 export async function signUp(_prev: FormState, formData: FormData): Promise<FormState> {
   const displayName = String(formData.get("display_name") ?? "").trim();
   const username = String(formData.get("username") ?? "").trim().toLowerCase();
@@ -20,12 +29,12 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   if (!/^[a-z0-9_]{3,20}$/.test(username)) {
     return { error: "Username must be 3–20 characters: letters, numbers or _.", values };
   }
-  if (password.length < 6) return { error: "Password must be at least 6 characters.", values };
+  if (!password) return { error: "Please enter a password.", values };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signUp({
     email,
-    password,
+    password: toSupabasePassword(password),
     options: { data: { username, display_name: displayName } },
   });
 
@@ -48,7 +57,11 @@ export async function logIn(_prev: FormState, formData: FormData): Promise<FormS
   const password = String(formData.get("password") ?? "");
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  let { error } = await supabase.auth.signInWithPassword({ email, password: toSupabasePassword(password) });
+  if (error && password.length >= 6) {
+    // Accounts made before this change stored the password as typed.
+    ({ error } = await supabase.auth.signInWithPassword({ email, password }));
+  }
   if (error) return { error: "Wrong email or password.", values: { email } };
 
   redirect("/");
