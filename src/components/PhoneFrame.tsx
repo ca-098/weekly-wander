@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import TabBar from "@/components/TabBar";
 import Footer from "@/components/Footer";
+import ScrollReset from "@/components/ScrollReset";
 
 /**
  * Weekly Wander is shown on a laptop, styled as a phone app.
@@ -32,12 +33,13 @@ export default function PhoneFrame({ children }: { children: React.ReactNode }) 
         <div className="absolute left-1/2 top-0 z-20 h-6 w-32 -translate-x-1/2 rounded-b-2xl bg-forest-dark" />
 
         <div className="flex h-full flex-col">
-          <div className="phone-scroll flex flex-1 flex-col overflow-y-auto pt-8">
+          <div id="phone-scroll" className="phone-scroll flex flex-1 flex-col overflow-y-auto pt-8">
             <main className="flex-1">{children}</main>
             <Footer />
           </div>
           <Suspense fallback={null}>
             <TabBar />
+            <ScrollReset />
           </Suspense>
         </div>
       </div>
