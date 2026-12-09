@@ -138,7 +138,9 @@ async function HomeContent() {
       <div className="mx-5 mt-4 grid grid-cols-3 gap-2 text-center">
         <Stat value={`🔥 ${stats.streak}`} label="week streak" />
         <Stat value={String(stats.points)} label="points" />
-        <Stat value={`${stats.adventures}/52`} label="this year" />
+        <Link href="/history" className="block hover:opacity-80">
+          <Stat value={`${stats.adventures}/52`} label="this year →" />
+        </Link>
       </div>
     </>
   );
