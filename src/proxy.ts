@@ -30,8 +30,12 @@ export async function proxy(request: NextRequest) {
     },
   );
 
-  const { data } = await supabase.auth.getClaims();
-  const loggedIn = Boolean(data?.claims);
+  // getUser() asks Supabase if the account still exists, so a leftover login
+  // for a deleted account counts as logged out (no redirect loop).
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const loggedIn = Boolean(user);
   const path = request.nextUrl.pathname;
   const isPublic = PUBLIC_PATHS.some((p) => path.startsWith(p));
 

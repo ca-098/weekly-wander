@@ -54,6 +54,17 @@ export async function logIn(_prev: FormState, formData: FormData): Promise<FormS
   redirect("/");
 }
 
+// Public demo account created by supabase/seed.sql. Not a secret: anyone can try it.
+const DEMO_EMAIL = "demo@wanderdemo.test";
+const DEMO_PASSWORD = "wanderdemo";
+
+export async function logInDemo(): Promise<FormState> {
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword({ email: DEMO_EMAIL, password: DEMO_PASSWORD });
+  if (error) return { error: "The demo account isn't set up yet. Run supabase/seed.sql first." };
+  redirect("/");
+}
+
 export async function logOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
