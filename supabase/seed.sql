@@ -217,7 +217,9 @@ select v.user_id::uuid, a.id,
        (date_trunc('week', current_date)::date - 7 * v.weeks_ago),
        v.journal, v.people, v.photo,
        (case a.size when 'simple' then 10 when 'medium' then 25 else 50 end) + 5 * v.streak,
-       (date_trunc('week', current_date)::date - 7 * v.weeks_ago) + interval '5 days 11 hours'
+       -- never in the future: this week's posts are capped at a few hours ago
+       least((date_trunc('week', current_date)::date - 7 * v.weeks_ago) + interval '5 days 11 hours',
+             now() - interval '3 hours' - v.streak * interval '40 minutes')
 from (values
   ('d0000000-0000-4000-8000-000000000002', 0, 'Bike the Bill Chipman Palouse Trail', 'Rode all the way to Moscow for tacos.', '{}'::text[], 'trail', 3),
   ('d0000000-0000-4000-8000-000000000002', 1, 'Try a beginner bouldering session', 'Fell a lot. Loved it.', '{Alex}', 'city', 2),
