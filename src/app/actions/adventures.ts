@@ -5,6 +5,8 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { currentWeekStart, SIZE_POINTS, STREAK_BONUS, streakFrom } from "@/lib/week";
 import { isPhotoKey } from "@/lib/photos";
+import { syncRewards } from "@/lib/rewards";
+import type { Profile } from "@/lib/profile";
 
 async function requireUser() {
   const supabase = await createClient();
@@ -102,6 +104,10 @@ export async function logAdventure(_prev: LogState, formData: FormData): Promise
 
   await supabase.from("weekly_picks").update({ status: "completed" }).eq("id", pick.id);
 
+  // Milestone rewards (4 / 12 / 26 / 52 adventures)
+  const { data: profile } = await supabase.from("profiles").select("*").eq("id", userId).single();
+  const unlocked = profile ? await syncRewards(supabase, profile as Profile, weeks.length + 1) : [];
+
   revalidatePath("/", "layout");
-  redirect("/");
+  redirect(unlocked.length > 0 ? `/profile?unlocked=${unlocked.at(-1)}` : "/");
 }
